@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Flask / local data
+instance/
+*.db
+*.sqlite3
+.env
+
+# macOS
+.DS_Store

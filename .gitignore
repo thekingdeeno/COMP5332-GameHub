@@ -3,11 +3,18 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.vscode/
 
 # Flask / local data
 instance/
 *.db
 *.sqlite3
+
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+
 .env
 
 # macOS

@@ -15,7 +15,8 @@ class User(db.Model):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="user")
     account_status: Mapped[str] = mapped_column(String(20), default="active")
-    reviewer_verified: Mapped[str | None] = mapped_column(String(20))
+    created_at: Mapped[str] = mapped_column(String, server_default=db.func.current_timestamp())
+    reviewer_verified: Mapped[int | None] = mapped_column(Integer)
 
     def get_data(self) -> JSONDict:
         return {
@@ -24,5 +25,6 @@ class User(db.Model):
             "email": self.email,
             "role": self.role,
             "account_status": self.account_status,
+            "created_at": self.created_at,
             "reviewer_verified": self.reviewer_verified,
         }

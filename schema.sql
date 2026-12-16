@@ -52,6 +52,13 @@ CREATE TABLE friendships (
     CHECK           (user_id <> friend_user_id)
 );
 
+CREATE TABLE messages (
+    message_id      INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    sender_id       INTEGER NOT NULL REFERENCES users(user_id),
+    receiver_id     INTEGER NOT NULL REFERENCES users(user_id),
+    content         TEXT  NOT NULL
+);
+
 CREATE TABLE profiles (
     profile_id  INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id     INTEGER NOT NULL UNIQUE REFERENCES users(user_id),

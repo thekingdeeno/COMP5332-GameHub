@@ -9,12 +9,13 @@ DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS rankings;
 DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS collections;
-DROP TABLE IF EXISTS friend_list_entries;
-DROP TABLE IF EXISTS friend_lists;
 DROP TABLE IF EXISTS games;
 DROP TABLE IF EXISTS profiles;
+DROP TABLE IF EXISTS friendships;
+DROP TABLE IF EXISTS friendship_statuses;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS roles;
+
 
 PRAGMA foreign_keys = ON;
 
@@ -34,6 +35,21 @@ CREATE TABLE users (
     created_at        TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     reviewer_verified INTEGER,
     FOREIGN KEY (role) REFERENCES roles(name) ON UPDATE CASCADE
+);
+--for storing pending and accepted into the friendship table
+CREATE TABLE friendship_statuses (
+    name     TEXT NOT NULL PRIMARY KEY 
+);
+
+CREATE TABLE friendships (
+    friendship_id    INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    user_id          INTEGER NOT NULL REFERENCES users(user_id),
+    friend_user_id   INTEGER NOT NULL REFERENCES users(user_id),
+    status           TEXT NOT NULL    REFERENCES friendship_statuses(name),
+    --makes sure u cant send 2 friend requests
+    UNIQUE          (user_id, friend_user_id),
+    --makes sure u cant send to urself
+    CHECK           (user_id <> friend_user_id)
 );
 
 CREATE TABLE profiles (

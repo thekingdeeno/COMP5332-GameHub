@@ -1,0 +1,5 @@
+just went through schema.sql and gamehub.db 
+there is a syntax error somewhere on line 32
+also instead of using drop table if exists can we not use alter table if exists?
+just my initial impressions but yeah i think for now it's alright to use drop table, we're still setting things up and working on it
+i'm gonna look into it a little more and see info about sql

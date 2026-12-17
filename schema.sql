@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS Friendship;
 DROP TABLE IF EXISTS Game;
 DROP TABLE IF EXISTS Profile;
 DROP TABLE IF EXISTS User;
+DROP TABLE IF EXISTS Friendship_Statuses;
 
 PRAGMA foreign_keys = ON;
 
@@ -86,7 +87,7 @@ CREATE TABLE Message (
 
 CREATE TABLE Forum (
     ForumID     INTEGER PRIMARY KEY,
-    CreatedBy   STRING REFERENCES User(UserID),
+    CreatedBy   TEXT REFERENCES User(UserID),
     Title       TEXT,
     Description TEXT
 );
@@ -125,4 +126,7 @@ CREATE TABLE ModerationAction (
     ActionType   TEXT,
     Reason       TEXT,
     ActionAt     TEXT
+);
+CREATE TABLE Friendship_Statuses (
+    Name TEXT PRIMARY KEY
 );

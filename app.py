@@ -4,14 +4,16 @@ from database import db
 
 from modules.user.user_route import user_routes
 from modules.auth.auth_route import auth_routes
+from modules.ranking.ranking_route import ranking_routes
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "gamehub.db"
-
+#DATABASE_PATH = BASE_DIR / "ranking-test.db"
 app = Flask(__name__)
 
 app.register_blueprint(user_routes)
 app.register_blueprint(auth_routes)
+app.register_blueprint(ranking_routes)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DATABASE_PATH.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

@@ -1,1 +1,0 @@
-I am aware that the user functionality is not fully updated with the new schema.sql file. I've been working on making the review one work instead.

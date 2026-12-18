@@ -9,11 +9,11 @@ JSONDict: TypeAlias = dict[str, JSONScalar]
 
 
 class Friendship(db.Model):
-    __tablename__ = "friendships"
+    __tablename__ = "friendship"
 
     friendship_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
-    friend_user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
+    friend_user_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
     status: Mapped[str] = mapped_column(ForeignKey("friendship_statuses.name"))
 
     def get_data(self) -> JSONDict:

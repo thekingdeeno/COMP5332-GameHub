@@ -4,6 +4,8 @@ from database import db
 
 from modules.user.user_route import user_routes
 from modules.auth.auth_route import auth_routes
+from modules.forum.forum_route import forum_routes
+
 from modules.friendship.friendship_route import friendship_routes
 from modules.ranking.ranking_route import ranking_routes
 
@@ -16,7 +18,7 @@ app.register_blueprint(user_routes)
 app.register_blueprint(auth_routes)
 app.register_blueprint(friendship_routes)
 app.register_blueprint(ranking_routes)
-
+app.register_blueprint(forum_routes)
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DATABASE_PATH.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)

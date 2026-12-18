@@ -14,7 +14,7 @@ def create_friendship(
         friend_user_id=friend_user_id,
         status=status,
     )
-    # stages the row in the sesh
+    # stages the row in the
     db.session.add(friendship)
     # commits the transaction (saves changes)
     db.session.commit()
@@ -51,12 +51,13 @@ def get_friendship_between(user_id: int, other_user_id: int) -> Friendship | Non
     )
 
 
-def get_accepted_friends(user_id: int) -> list[Friendship]:
+# gets both accepted and pending users
+def get_friendships_by_status(user_id: int, status: str) -> list[Friendship]:
     return list(
         db.session.execute(
             select(Friendship).where(
                 and_(
-                    Friendship.status == "accepted",
+                    Friendship.status == status,
                     or_(
                         Friendship.user_id == user_id,
                         Friendship.friend_user_id == user_id,

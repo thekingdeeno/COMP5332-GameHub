@@ -1,71 +1,136 @@
 PRAGMA foreign_keys = OFF;
 
-DROP TABLE IF EXISTS moderation_actions;
-DROP TABLE IF EXISTS reports;
-DROP TABLE IF EXISTS game_requests;
-DROP TABLE IF EXISTS forum_posts;
-DROP TABLE IF EXISTS forums;
-DROP TABLE IF EXISTS messages;
-DROP TABLE IF EXISTS rankings;
-DROP TABLE IF EXISTS reviews;
-DROP TABLE IF EXISTS collections;
-DROP TABLE IF EXISTS games;
-DROP TABLE IF EXISTS profiles;
-DROP TABLE IF EXISTS friendships;
+DROP TABLE IF EXISTS moderation_action;
+DROP TABLE IF EXISTS report;
+DROP TABLE IF EXISTS game_request;
+DROP TABLE IF EXISTS forum_post;
+DROP TABLE IF EXISTS forum;
+DROP TABLE IF EXISTS message;
+DROP TABLE IF EXISTS ranking;
+DROP TABLE IF EXISTS review;
+DROP TABLE IF EXISTS collection;
+DROP TABLE IF EXISTS friendship;
+DROP TABLE IF EXISTS game;
+DROP TABLE IF EXISTS profile;
+DROP TABLE IF EXISTS user;
 DROP TABLE IF EXISTS friendship_statuses;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS roles;
-
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE roles (
-    role_id     INTEGER PRIMARY KEY AUTOINCREMENT,
-    name        TEXT    NOT NULL UNIQUE,
+CREATE TABLE user (
+    user_id           INTEGER PRIMARY KEY,
+    username          TEXT UNIQUE,
+    email             TEXT UNIQUE,
+    password_hash     TEXT,
+    role              TEXT,
+    account_status    TEXT,
+    reviewer_verified TEXT
+);
+
+CREATE TABLE profile (
+    profile_id INTEGER PRIMARY KEY,
+    user_id    INTEGER UNIQUE REFERENCES user(user_id),
+    bio        TEXT,
+    avatar_url TEXT,
+    visibility TEXT
+);
+
+CREATE TABLE friendship (
+    friendship_id  INTEGER PRIMARY KEY,
+    user_id        INTEGER UNIQUE REFERENCES user(user_id),
+    friend_user_id INTEGER UNIQUE,
+    status         TEXT
+);
+
+CREATE TABLE game (
+    game_id       INTEGER PRIMARY KEY,
+    title         TEXT,
+    description   TEXT,
+    genre         TEXT,
+    platform      TEXT,
+    release_date  TEXT,
+    developer     TEXT,
+    publisher     TEXT,
+    storefront_url TEXT
+);
+
+CREATE TABLE collection (
+    collection_id     INTEGER PRIMARY KEY,
+    user_id           INTEGER REFERENCES user(user_id),
+    game_id           INTEGER REFERENCES game(game_id),
+    collection_status TEXT
+);
+
+CREATE TABLE review (
+    review_id   INTEGER PRIMARY KEY,
+    user_id     INTEGER REFERENCES user(user_id),
+    game_id     INTEGER REFERENCES game(game_id),
+    rating      INTEGER,
+    review_text TEXT
+);
+
+CREATE TABLE ranking (
+    ranking_id          INTEGER PRIMARY KEY,
+    user_id             INTEGER REFERENCES user(user_id),
+    game_id             INTEGER REFERENCES game(game_id),
+    score               INTEGER,
+    verification_status TEXT,
+    verified_by         TEXT REFERENCES user(user_id)
+);
+
+CREATE TABLE message (
+    message_id  INTEGER PRIMARY KEY,
+    sender_id   INTEGER REFERENCES user(user_id),
+    receiver_id INTEGER REFERENCES user(user_id),
+    content     TEXT
+);
+
+CREATE TABLE forum (
+    forum_id    INTEGER PRIMARY KEY,
+    created_by  TEXT REFERENCES user(user_id),
+    title       TEXT,
     description TEXT
 );
 
-CREATE TABLE users (
-    user_id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    username          TEXT    NOT NULL UNIQUE,
-    email             TEXT    NOT NULL UNIQUE,
-    password_hash     TEXT    NOT NULL,
-    role              TEXT    NOT NULL DEFAULT 'user',
-    account_status    TEXT    NOT NULL DEFAULT 'active',
-    created_at        TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    reviewer_verified INTEGER,
-    FOREIGN KEY (role) REFERENCES roles(name) ON UPDATE CASCADE
+CREATE TABLE forum_post (
+    post_id   INTEGER PRIMARY KEY,
+    forum_id  INTEGER REFERENCES forum(forum_id),
+    author_id INTEGER REFERENCES user(user_id),
+    content   TEXT
 );
---for storing pending and accepted into the friendship table
+
+CREATE TABLE game_request (
+    request_id      INTEGER PRIMARY KEY,
+    user_id         INTEGER REFERENCES user(user_id),
+    requested_title TEXT,
+    reason          TEXT,
+    status          TEXT,
+    reviewed_by     TEXT REFERENCES user(user_id),
+    game_id         TEXT REFERENCES game(game_id)
+);
+
+CREATE TABLE report (
+    report_id   INTEGER PRIMARY KEY,
+    reporter_id INTEGER REFERENCES user(user_id),
+    target_type TEXT,
+    target_id   INTEGER,
+    reason      TEXT,
+    status      TEXT
+);
+
+CREATE TABLE moderation_action (
+    action_id      INTEGER PRIMARY KEY,
+    moderator_id   INTEGER REFERENCES user(user_id),
+    report_id      TEXT REFERENCES report(report_id),
+    target_user_id TEXT REFERENCES user(user_id),
+    action_type    TEXT,
+    reason         TEXT,
+    action_at      TEXT
+);
 CREATE TABLE friendship_statuses (
-    name     TEXT NOT NULL PRIMARY KEY 
+    name TEXT PRIMARY KEY
 );
 
-CREATE TABLE friendships (
-    friendship_id    INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    user_id          INTEGER NOT NULL REFERENCES users(user_id),
-    friend_user_id   INTEGER NOT NULL REFERENCES users(user_id),
-    status           TEXT NOT NULL    REFERENCES friendship_statuses(name),
-    --makes sure u cant send 2 friend requests
-    UNIQUE          (user_id, friend_user_id),
-    --makes sure u cant send to urself
-    CHECK           (user_id <> friend_user_id)
-);
-
-CREATE TABLE messages (
-    message_id      INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    sender_id       INTEGER NOT NULL REFERENCES users(user_id),
-    receiver_id     INTEGER NOT NULL REFERENCES users(user_id),
-    content         TEXT  NOT NULL
-);
-
-CREATE TABLE profiles (
-    profile_id  INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id     INTEGER NOT NULL UNIQUE REFERENCES users(user_id),
-    bio         TEXT,
-    avatar_url  TEXT,
-    visibility  TEXT    NOT NULL DEFAULT 'public'
-);
 CREATE TABLE forums (
     forum_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     created_by  INTEGER NOT NULL REFERENCES users(user_id),

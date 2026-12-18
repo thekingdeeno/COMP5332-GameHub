@@ -66,3 +66,18 @@ CREATE TABLE profiles (
     avatar_url  TEXT,
     visibility  TEXT    NOT NULL DEFAULT 'public'
 );
+CREATE TABLE forums (
+    forum_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_by  INTEGER NOT NULL REFERENCES users(user_id),
+    title       TEXT    NOT NULL,
+    description TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE forum_posts (
+    post_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    forum_id   INTEGER NOT NULL REFERENCES forums(forum_id) ON DELETE CASCADE,
+    author_id  INTEGER NOT NULL REFERENCES users(user_id),
+    content    TEXT    NOT NULL,
+    created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

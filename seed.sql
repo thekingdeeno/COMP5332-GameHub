@@ -14,3 +14,7 @@ VALUES (
     'active',
     NULL
 );
+--inserting appropriate statuses
+INSERT INTO friendship_statuses (name) VALUES
+    ('pending'),
+    ('accepted');

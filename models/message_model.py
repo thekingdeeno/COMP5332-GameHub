@@ -8,11 +8,11 @@ JSONDict: TypeAlias = dict[str, JSONScalar]
 
 
 class Message(db.Model):
-    __tablename__ = "messages"
+    __tablename__ = "message"
 
     message_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    sender_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
-    receiver_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    sender_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
+    receiver_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
     content: Mapped[str] = mapped_column(String)
 
     def get_data(self) -> JSONDict:

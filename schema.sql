@@ -1,132 +1,132 @@
 PRAGMA foreign_keys = OFF;
 
-DROP TABLE IF EXISTS ModerationAction;
-DROP TABLE IF EXISTS Report;
-DROP TABLE IF EXISTS GameRequest;
-DROP TABLE IF EXISTS ForumPost;
-DROP TABLE IF EXISTS Forum;
-DROP TABLE IF EXISTS Message;
-DROP TABLE IF EXISTS Ranking;
-DROP TABLE IF EXISTS Review;
-DROP TABLE IF EXISTS Collection;
-DROP TABLE IF EXISTS Friendship;
-DROP TABLE IF EXISTS Game;
-DROP TABLE IF EXISTS Profile;
-DROP TABLE IF EXISTS User;
-DROP TABLE IF EXISTS Friendship_Statuses;
+DROP TABLE IF EXISTS moderation_action;
+DROP TABLE IF EXISTS report;
+DROP TABLE IF EXISTS game_request;
+DROP TABLE IF EXISTS forum_post;
+DROP TABLE IF EXISTS forum;
+DROP TABLE IF EXISTS message;
+DROP TABLE IF EXISTS ranking;
+DROP TABLE IF EXISTS review;
+DROP TABLE IF EXISTS collection;
+DROP TABLE IF EXISTS friendship;
+DROP TABLE IF EXISTS game;
+DROP TABLE IF EXISTS profile;
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS friendship_statuses;
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE User (
-    UserID           INTEGER PRIMARY KEY,
-    Username         TEXT UNIQUE,
-    Email            TEXT UNIQUE,
-    PasswordHash     TEXT,
-    Role             TEXT,
-    AccountStatus    TEXT,
-    ReviewerVerified TEXT
+CREATE TABLE user (
+    user_id           INTEGER PRIMARY KEY,
+    username          TEXT UNIQUE,
+    email             TEXT UNIQUE,
+    password_hash     TEXT,
+    role              TEXT,
+    account_status    TEXT,
+    reviewer_verified TEXT
 );
 
-CREATE TABLE Profile (
-    ProfileID  INTEGER PRIMARY KEY,
-    UserID     INTEGER UNIQUE REFERENCES User(UserID),
-    Bio        TEXT,
-    AvatarURL  TEXT,
-    Visibility TEXT
+CREATE TABLE profile (
+    profile_id INTEGER PRIMARY KEY,
+    user_id    INTEGER UNIQUE REFERENCES user(user_id),
+    bio        TEXT,
+    avatar_url TEXT,
+    visibility TEXT
 );
 
-CREATE TABLE Friendship (
-    FriendshipID INTEGER PRIMARY KEY,
-    UserID       INTEGER UNIQUE REFERENCES User(UserID),
-    FriendUserID INTEGER UNIQUE,
-    Status       TEXT
+CREATE TABLE friendship (
+    friendship_id  INTEGER PRIMARY KEY,
+    user_id        INTEGER UNIQUE REFERENCES user(user_id),
+    friend_user_id INTEGER UNIQUE,
+    status         TEXT
 );
 
-CREATE TABLE Game (
-    GameID        INTEGER PRIMARY KEY,
-    Title         TEXT,
-    Description   TEXT,
-    Genre         TEXT,
-    Platform      TEXT,
-    ReleaseDate   TEXT,
-    Developer     TEXT,
-    Publisher     TEXT,
-    StorefrontURL TEXT
+CREATE TABLE game (
+    game_id       INTEGER PRIMARY KEY,
+    title         TEXT,
+    description   TEXT,
+    genre         TEXT,
+    platform      TEXT,
+    release_date  TEXT,
+    developer     TEXT,
+    publisher     TEXT,
+    storefront_url TEXT
 );
 
-CREATE TABLE Collection (
-    CollectionID     INTEGER PRIMARY KEY,
-    UserID           INTEGER REFERENCES User(UserID),
-    GameID           INTEGER REFERENCES Game(GameID),
-    CollectionStatus TEXT
+CREATE TABLE collection (
+    collection_id     INTEGER PRIMARY KEY,
+    user_id           INTEGER REFERENCES user(user_id),
+    game_id           INTEGER REFERENCES game(game_id),
+    collection_status TEXT
 );
 
-CREATE TABLE Review (
-    ReviewID   INTEGER PRIMARY KEY,
-    UserID     INTEGER REFERENCES User(UserID),
-    GameID     INTEGER REFERENCES Game(GameID),
-    Rating     INTEGER,
-    ReviewText TEXT
+CREATE TABLE review (
+    review_id   INTEGER PRIMARY KEY,
+    user_id     INTEGER REFERENCES user(user_id),
+    game_id     INTEGER REFERENCES game(game_id),
+    rating      INTEGER,
+    review_text TEXT
 );
 
-CREATE TABLE Ranking (
-    RankingID          INTEGER PRIMARY KEY,
-    UserID             INTEGER REFERENCES User(UserID),
-    GameID             INTEGER REFERENCES Game(GameID),
-    Score              INTEGER,
-    VerificationStatus TEXT,
-    VerifiedBy         TEXT REFERENCES User(UserID)
+CREATE TABLE ranking (
+    ranking_id          INTEGER PRIMARY KEY,
+    user_id             INTEGER REFERENCES user(user_id),
+    game_id             INTEGER REFERENCES game(game_id),
+    score               INTEGER,
+    verification_status TEXT,
+    verified_by         TEXT REFERENCES user(user_id)
 );
 
-CREATE TABLE Message (
-    MessageID  INTEGER PRIMARY KEY,
-    SenderID   INTEGER REFERENCES User(UserID),
-    ReceiverID INTEGER REFERENCES User(UserID),
-    Content    TEXT
+CREATE TABLE message (
+    message_id  INTEGER PRIMARY KEY,
+    sender_id   INTEGER REFERENCES user(user_id),
+    receiver_id INTEGER REFERENCES user(user_id),
+    content     TEXT
 );
 
-CREATE TABLE Forum (
-    ForumID     INTEGER PRIMARY KEY,
-    CreatedBy   TEXT REFERENCES User(UserID),
-    Title       TEXT,
-    Description TEXT
+CREATE TABLE forum (
+    forum_id    INTEGER PRIMARY KEY,
+    created_by  TEXT REFERENCES user(user_id),
+    title       TEXT,
+    description TEXT
 );
 
-CREATE TABLE ForumPost (
-    PostID  INTEGER PRIMARY KEY,
-    ForumID INTEGER REFERENCES Forum(ForumID),
-    AuthorID INTEGER REFERENCES User(UserID),
-    Content TEXT
+CREATE TABLE forum_post (
+    post_id   INTEGER PRIMARY KEY,
+    forum_id  INTEGER REFERENCES forum(forum_id),
+    author_id INTEGER REFERENCES user(user_id),
+    content   TEXT
 );
 
-CREATE TABLE GameRequest (
-    RequestID      INTEGER PRIMARY KEY,
-    UserID         INTEGER REFERENCES User(UserID),
-    RequestedTitle TEXT,
-    Reason         TEXT,
-    Status         TEXT,
-    ReviewedBy     TEXT REFERENCES User(UserID),
-    GameID         TEXT REFERENCES Game(GameID)
+CREATE TABLE game_request (
+    request_id      INTEGER PRIMARY KEY,
+    user_id         INTEGER REFERENCES user(user_id),
+    requested_title TEXT,
+    reason          TEXT,
+    status          TEXT,
+    reviewed_by     TEXT REFERENCES user(user_id),
+    game_id         TEXT REFERENCES game(game_id)
 );
 
-CREATE TABLE Report (
-    ReportID   INTEGER PRIMARY KEY,
-    ReporterID INTEGER REFERENCES User(UserID),
-    TargetType TEXT,
-    TargetID   INTEGER,
-    Reason     TEXT,
-    Status     TEXT
+CREATE TABLE report (
+    report_id   INTEGER PRIMARY KEY,
+    reporter_id INTEGER REFERENCES user(user_id),
+    target_type TEXT,
+    target_id   INTEGER,
+    reason      TEXT,
+    status      TEXT
 );
 
-CREATE TABLE ModerationAction (
-    ActionID     INTEGER PRIMARY KEY,
-    ModeratorID  INTEGER REFERENCES User(UserID),
-    ReportID     TEXT REFERENCES Report(ReportID),
-    TargetUserID TEXT REFERENCES User(UserID),
-    ActionType   TEXT,
-    Reason       TEXT,
-    ActionAt     TEXT
+CREATE TABLE moderation_action (
+    action_id      INTEGER PRIMARY KEY,
+    moderator_id   INTEGER REFERENCES user(user_id),
+    report_id      TEXT REFERENCES report(report_id),
+    target_user_id TEXT REFERENCES user(user_id),
+    action_type    TEXT,
+    reason         TEXT,
+    action_at      TEXT
 );
-CREATE TABLE Friendship_Statuses (
-    Name TEXT PRIMARY KEY
+CREATE TABLE friendship_statuses (
+    name TEXT PRIMARY KEY
 );

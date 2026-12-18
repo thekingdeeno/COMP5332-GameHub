@@ -4,9 +4,9 @@ from sqlalchemy import text
 
 def get_game(game_id):
     query = text("""
-        SELECT GameID, Title, Genre, Platform
-        FROM Game
-        WHERE GameID = :game_id
+        SELECT game_id, title, genre, platform
+        FROM game
+        WHERE game_id = :game_id
     """)
 
     game = db.session.execute(query, {"game_id": game_id}).mappings().first()
@@ -16,13 +16,13 @@ def get_game(game_id):
 
 def get_rankings(game_id):
     query = text("""
-        SELECT Ranking.RankingID, Ranking.UserID, User.Username,
-               Ranking.Score, Ranking.VerificationStatus
-        FROM Ranking
-        JOIN User ON Ranking.UserID = User.UserID
-        WHERE Ranking.GameID = :game_id
-          AND Ranking.Score IS NOT NULL
-        ORDER BY Ranking.Score DESC, Ranking.RankingID ASC
+        SELECT ranking.ranking_id, ranking.user_id, user.username,
+               ranking.score, ranking.verification_status
+        FROM ranking
+        JOIN user ON ranking.user_id = user.user_id
+        WHERE ranking.game_id = :game_id
+          AND ranking.score IS NOT NULL
+        ORDER BY ranking.score DESC, ranking.ranking_id ASC
     """)
 
     rankings = db.session.execute(query, {"game_id": game_id}).mappings().all()

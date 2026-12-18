@@ -8,17 +8,17 @@ JSONDict: TypeAlias = dict[str, JSONScalar]
 
 
 class Review(db.Model):
-    __tablename__ = "reviews"
+    __tablename__ = "review"
 
-    review_id: Mapped[int] = mapped_column("ReviewID", Integer, primary_key=True)
+    review_id: Mapped[int] = mapped_column("review_id", Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(
-        "UserID", Integer, ForeignKey("users.user_id"), nullable=False, index=True
+        "user_id", Integer, ForeignKey("user.user_id"), nullable=False, index=True
     )
     game_id: Mapped[int] = mapped_column(
-        "GameID", Integer, ForeignKey("games.game_id"), nullable=False, index=True
+        "game_id", Integer, ForeignKey("game.game_id"), nullable=False, index=True
     )
-    rating: Mapped[int] = mapped_column("Rating", Integer, nullable=False)
-    text: Mapped[str] = mapped_column("ReviewText", Text, nullable=False)
+    rating: Mapped[int] = mapped_column("rating", Integer, nullable=False)
+    text: Mapped[str] = mapped_column("review_text", Text, nullable=False)
 
     def get_data(self) -> JSONDict:
         return {

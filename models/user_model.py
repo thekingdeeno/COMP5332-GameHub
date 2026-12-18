@@ -7,7 +7,7 @@ JSONScalar: TypeAlias = str | int | float | bool | None
 JSONDict: TypeAlias = dict[str, JSONScalar]
 
 class User(db.Model):
-    __tablename__ = "User"
+    __tablename__ = "user"
 
     user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True)

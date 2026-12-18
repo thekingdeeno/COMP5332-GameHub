@@ -2,6 +2,7 @@ from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 from database import db
 from typing import TypeAlias
+from models.friendship_status_model import FriendshipStatus
 
 JSONScalar: TypeAlias = str | int | float | bool | None
 JSONDict: TypeAlias = dict[str, JSONScalar]

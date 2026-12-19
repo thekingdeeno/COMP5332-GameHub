@@ -7,7 +7,7 @@ class Report(db.Model):
     __tablename__ = "reports"
 
     report_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    reporter_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    reporter_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
     target_type: Mapped[str] = mapped_column(String(20), nullable=False)
     target_id: Mapped[int] = mapped_column(Integer, nullable=False)
     reason: Mapped[str] = mapped_column(String, nullable=False)

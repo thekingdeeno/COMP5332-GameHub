@@ -8,10 +8,10 @@ JSONDict: TypeAlias = dict[str, JSONScalar]
 
 
 class Profile(db.Model):
-    __tablename__ = "profiles"
+    __tablename__ = "profile"
 
     profile_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"), unique=True)
     bio: Mapped[str | None] = mapped_column(String)
     avatar_url: Mapped[str | None] = mapped_column(String)
     visibility: Mapped[str] = mapped_column(String(20), default="public")

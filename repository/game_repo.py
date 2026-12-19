@@ -2,9 +2,25 @@ from database import db
 from sqlalchemy import text
 from models.game_model import Game
 
-def create_game(game: Game) -> Game:
+def create_game(
+    title: str,
+    description: str,
+    release_date: str,
+    developer: str,
+    publisher: str,
+    genre: str,
+) -> Game:
+    game = Game(
+        title=title,
+        description=description,
+        release_date=release_date,
+        developer=developer,
+        publisher=publisher,
+        genre=genre,
+    )
     db.session.add(game)
     db.session.commit()
+    db.session.refresh(game)
     return game
 
 def get_games() -> list[Game]:
@@ -19,7 +35,7 @@ def get_game_by_id(game_id: int) -> Game | None:
     return db.session.scalar(statement)
 
 
-def get_title(game_id):
+def get_title(game_id: int) -> str | None:
     statement = text("SELECT title FROM games WHERE game_id = :game_id").bindparams(game_id=game_id)
     result = db.session.execute(statement).scalar()
     return result

@@ -1,3 +1,9 @@
+-- Seed roles first: user.role references roles.name
+INSERT INTO roles (name, description) VALUES
+    ('user',      'Standard registered user'),
+    ('moderator', 'Can moderate content and users'),
+    ('admin',     'Full administrative access');
+
 -- Seed a single test user. Password is "password" (hash below).
 INSERT INTO user (username, email, password_hash, role, account_status, reviewer_verified)
 VALUES (

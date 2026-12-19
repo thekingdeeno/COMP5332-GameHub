@@ -15,16 +15,23 @@ DROP TABLE IF EXISTS friendship;
 DROP TABLE IF EXISTS game;
 DROP TABLE IF EXISTS profile;
 DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS roles;
 DROP TABLE IF EXISTS friendship_statuses;
 
 PRAGMA foreign_keys = ON;
+
+CREATE TABLE roles (
+    role_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL UNIQUE,
+    description TEXT
+);
 
 CREATE TABLE user (
     user_id           INTEGER PRIMARY KEY,
     username          TEXT UNIQUE,
     email             TEXT UNIQUE,
     password_hash     TEXT,
-    role              TEXT,
+    role              TEXT    NOT NULL DEFAULT 'user' REFERENCES roles(name),
     account_status    TEXT,
     reviewer_verified TEXT
 );

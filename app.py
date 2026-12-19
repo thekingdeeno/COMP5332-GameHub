@@ -4,7 +4,7 @@ from database import db
 
 from modules.user.user_route import user_routes
 from modules.auth.auth_route import auth_routes
-
+from modules.user_content.report_route import report_routes
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "gamehub.db"
 
@@ -12,6 +12,7 @@ app = Flask(__name__)
 
 app.register_blueprint(user_routes)
 app.register_blueprint(auth_routes)
+app.register_blueprint(report_routes)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DATABASE_PATH.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

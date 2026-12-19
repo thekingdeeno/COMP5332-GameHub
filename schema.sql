@@ -43,3 +43,13 @@ CREATE TABLE profiles (
     avatar_url  TEXT,
     visibility  TEXT    NOT NULL DEFAULT 'public'
 );
+
+CREATE TABLE reports (
+    report_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reporter_id INTEGER NOT NULL,
+    target_type VARCHAR(20) NOT NULL,
+    target_id INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    status VARCHAR(20) DEFAULT 'Pending',
+    FOREIGN KEY (reporter_id) REFERENCES users(user_id)
+);

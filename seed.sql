@@ -1,11 +1,11 @@
--- Seed roles first: users.role references roles.name
+-- Seed roles first: user.role references roles.name
 INSERT INTO roles (name, description) VALUES
     ('user',      'Standard registered user'),
     ('moderator', 'Can moderate content and users'),
     ('admin',     'Full administrative access');
 
--- Seed a single test user (alice). Password is the hash below.
-INSERT INTO users (username, email, password_hash, role, account_status, reviewer_verified)
+-- Seed a single test user. Password is "password" (hash below).
+INSERT INTO user (username, email, password_hash, role, account_status, reviewer_verified)
 VALUES (
     'testuser',
     'testuser@gamehub.com',

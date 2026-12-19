@@ -1,5 +1,9 @@
 from helpers import utils, jwt
+from helpers.utils import success_response, error_response
 from repository import user_repo, profile_repo
+
+LOG_PREFIX = "[USER_SERVICE]"
+
 
 def get_users():
     try:
@@ -7,22 +11,22 @@ def get_users():
         data = []
         for user in users:
             data.append(user.get_data())
-        return {"status": True, "data" : data}
+        return success_response(data, "Users loaded")
     except Exception as e:
-        print(e)
-        return {"status": False, "message" : str(e)}
+        print(f"{LOG_PREFIX} get_users: {e}")
+        return error_response("internal_error", "Failed to get users", 500)
 
 
 def create_user(user):
     try:
         if user_repo.get_user_by_username(user["username"]):
-            return {
-                "status": False, "message" : "Username is already taken"
-            }
+            return error_response(
+                "username_taken", "Username is already taken", 409, "username"
+            )
         if user_repo.get_user_by_email(user["email"]):
-            return {
-                "status": False, "message" : "Email is already taken"
-            }
+            return error_response(
+                "email_taken", "Email is already taken", 409, "email"
+            )
         res = user_repo.create_user(
             username=user["username"],
             email=user["email"],
@@ -33,39 +37,25 @@ def create_user(user):
         )
 
         profile_repo.create_profile(res.user_id, bio="", avatar_url="")
-        # not sure if this is the best design, having a separate table for profile, we could have used the user table to keep the bio and avatarurl... lmk tho maybe im missing something.
 
-        return {
-            "status": True, "data": res.get_data(), "statusCode": 201
-        }
-    
+        return success_response(res.get_data(), "User created", 201)
     except Exception as e:
-        print(e)
-        return {
-            "status": False, "message": str(e)
-        }
+        print(f"{LOG_PREFIX} create_user: {e}")
+        return error_response("internal_error", "Failed to create user", 500)
+
 
 def get_user(user_id):
     try:
         user = user_repo.get_user_by_id(user_id)
-        if not (user):
-            return {
-                "status": False,
-                "message": "User not found"
-            }
+        if not user:
+            return error_response("invalid_userid", "User not found", 404, "user_id")
 
         profile = profile_repo.get_profile_by_user_id(user_id)
 
         data = user.get_data()
         data["profile"] = profile.get_data() if profile else None
 
-        return {
-            "status": True,
-            "data": data
-        }
+        return success_response(data, "User loaded")
     except Exception as e:
-        print(e)
-        return {
-            "status": False,
-            "message": str(e)
-        }
+        print(f"{LOG_PREFIX} get_user: {e}")
+        return error_response("internal_error", "Failed to get user", 500)

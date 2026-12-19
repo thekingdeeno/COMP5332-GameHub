@@ -9,10 +9,10 @@ def iso(timestamp: str) -> str:
 
 
 class Forum(db.Model):
-    __tablename__ = "forums"
+    __tablename__ = "forum"
 
     forum_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    created_by: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    created_by: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
     title: Mapped[str] = mapped_column(String(150))
     description: Mapped[str] = mapped_column(String)
     created_at: Mapped[str] = mapped_column(String, server_default=db.func.current_timestamp())
@@ -28,11 +28,11 @@ class Forum(db.Model):
 
 
 class ForumPost(db.Model):
-    __tablename__ = "forum_posts"
+    __tablename__ = "forum_post"
 
     post_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    forum_id: Mapped[int] = mapped_column(ForeignKey("forums.forum_id"))
-    author_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    forum_id: Mapped[int] = mapped_column(ForeignKey("forum.forum_id"))
+    author_id: Mapped[int] = mapped_column(ForeignKey("user.user_id"))
     content: Mapped[str] = mapped_column(String)
     created_at: Mapped[str] = mapped_column(String, server_default=db.func.current_timestamp())
 

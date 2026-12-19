@@ -22,6 +22,8 @@ app.register_blueprint(ranking_routes)
 app.register_blueprint(forum_routes)
 app.register_blueprint(review_routes)
 app.register_blueprint(game_routes)
+
+
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DATABASE_PATH.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)

@@ -1,4 +1,5 @@
 from flask import Blueprint, request
+from helpers.utils import api_response, error_response
 from modules.review import review_controller
 
 review_routes = Blueprint("review", __name__, url_prefix="/review")
@@ -23,7 +24,13 @@ def create_review():
     review_text = data.get("review_text")
 
     if None in (user_id, game_id, rating, review_text):
-        return {"error": "Missing required fields: user_id, game_id, rating, review_text"}, 400
+        return api_response(
+            error_response(
+                "missing_fields",
+                "Missing required fields: user_id, game_id, rating, review_text",
+                400,
+            )
+        )
 
     return review_controller.post_review(
         int(user_id),
@@ -41,7 +48,13 @@ def update_review(review_id: int):
     review_text = data.get("review_text")
 
     if rating is None or review_text is None:
-        return {"error": "Missing required fields: rating, review_text"}, 400
+        return api_response(
+            error_response(
+                "missing_fields",
+                "Missing required fields: rating, review_text",
+                400,
+            )
+        )
 
     return review_controller.edit_review(
         review_id,

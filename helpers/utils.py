@@ -17,7 +17,27 @@ def verify_password(password: str, stored_hash: str) -> bool:
     return hmac.compare_digest(actual, expected)
 
 
+def success_response(data=None, message="Success", status_code=200):
+    return {
+        "status": True,
+        "data": data,
+        "message": message,
+        "statusCode": status_code,
+    }
+
+
+def error_response(error, message, status_code=400, field=None):
+    return {
+        "status": False,
+        "error": error,
+        "message": message,
+        "field": field,
+        "statusCode": status_code,
+    }
+
+
 def api_response(result: dict):
-    if result.get("statusCode") is not None:
-        return result, result["statusCode"]
-    return result, 200 if result.get("status") else 400
+    status_code = result.get("statusCode")
+    if status_code is None:
+        status_code = 200 if result.get("status") is True else 400
+    return result, status_code

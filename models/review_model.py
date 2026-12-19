@@ -2,6 +2,7 @@ from sqlalchemy import ForeignKey, Integer, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from typing import TypeAlias
 from database import db
+from models.game_model import Game
 
 JSONScalar: TypeAlias = str | int | float | bool | None
 JSONDict: TypeAlias = dict[str, JSONScalar]

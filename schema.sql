@@ -3,6 +3,8 @@ PRAGMA foreign_keys = OFF;
 DROP TABLE IF EXISTS moderation_action;
 DROP TABLE IF EXISTS report;
 DROP TABLE IF EXISTS game_request;
+DROP TABLE IF EXISTS forum_posts;
+DROP TABLE IF EXISTS forums;
 DROP TABLE IF EXISTS forum_post;
 DROP TABLE IF EXISTS forum;
 DROP TABLE IF EXISTS message;
@@ -37,9 +39,10 @@ CREATE TABLE profile (
 
 CREATE TABLE friendship (
     friendship_id  INTEGER PRIMARY KEY,
-    user_id        INTEGER UNIQUE REFERENCES user(user_id),
-    friend_user_id INTEGER UNIQUE,
-    status         TEXT
+    user_id        INTEGER NOT NULL REFERENCES user(user_id),
+    friend_user_id INTEGER NOT NULL REFERENCES user(user_id),
+    status         TEXT    NOT NULL DEFAULT 'pending' REFERENCES friendship_statuses(name),
+    UNIQUE (user_id, friend_user_id)
 );
 
 CREATE TABLE game (
@@ -86,17 +89,19 @@ CREATE TABLE message (
 );
 
 CREATE TABLE forum (
-    forum_id    INTEGER PRIMARY KEY,
-    created_by  TEXT REFERENCES user(user_id),
-    title       TEXT,
-    description TEXT
+    forum_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_by  INTEGER NOT NULL REFERENCES user(user_id),
+    title       TEXT    NOT NULL,
+    description TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE forum_post (
-    post_id   INTEGER PRIMARY KEY,
-    forum_id  INTEGER REFERENCES forum(forum_id),
-    author_id INTEGER REFERENCES user(user_id),
-    content   TEXT
+    post_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    forum_id   INTEGER NOT NULL REFERENCES forum(forum_id) ON DELETE CASCADE,
+    author_id  INTEGER NOT NULL REFERENCES user(user_id),
+    content    TEXT    NOT NULL,
+    created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE game_request (
@@ -129,20 +134,4 @@ CREATE TABLE moderation_action (
 );
 CREATE TABLE friendship_statuses (
     name TEXT PRIMARY KEY
-);
-
-CREATE TABLE forums (
-    forum_id    INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_by  INTEGER NOT NULL REFERENCES users(user_id),
-    title       TEXT    NOT NULL,
-    description TEXT    NOT NULL,
-    created_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE forum_posts (
-    post_id    INTEGER PRIMARY KEY AUTOINCREMENT,
-    forum_id   INTEGER NOT NULL REFERENCES forums(forum_id) ON DELETE CASCADE,
-    author_id  INTEGER NOT NULL REFERENCES users(user_id),
-    content    TEXT    NOT NULL,
-    created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

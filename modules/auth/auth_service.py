@@ -1,6 +1,8 @@
 from helpers import utils, jwt
+from helpers.utils import success_response, error_response
 from repository import user_repo
 
+LOG_PREFIX = "[AUTH_SERVICE]"
 
 
 def login(payload):
@@ -9,34 +11,24 @@ def login(payload):
         password = payload['password']
 
         user = user_repo.get_user_by_email(email)
-        if (not user):
-            return {
-                "status" : False,
-                "message" : "Could not find user with this email"
-            }
+        if not user:
+            return error_response(
+                "invalid_credentials",
+                "Could not find user with this email",
+                401,
+            )
 
         check = utils.verify_password(password, user.password_hash)
 
-        if not (check):
-            return {
-                "status" : False,
-                "message" : "Incorrect Password"
-            }
+        if not check:
+            return error_response("invalid_credentials", "Incorrect Password", 401)
 
         jwtToken = jwt.create_access_token(user.user_id, user.username)
 
         data = user.get_data()
         data["jwtToken"] = jwtToken
 
-        return {
-            "status" : True,
-            "data" : data,
-            "message" : "Login Successful"
-        }
+        return success_response(data, "Login Successful")
     except Exception as e:
-        print(e)
-        return {
-            "status": False,
-            "message": str(e)
-        }
-
+        print(f"{LOG_PREFIX} login: {e}")
+        return error_response("internal_error", "Failed to login", 500)

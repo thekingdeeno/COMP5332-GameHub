@@ -1,5 +1,5 @@
 from flask import g, request
-from helpers.utils import api_response
+from helpers.utils import api_response, error_response
 from modules.friendship import friendship_service
 
 
@@ -7,13 +7,12 @@ def get_friends(friend_id: int):
     # users can only view their own friends list
     if friend_id != g.user_id:
         return api_response(
-            {
-                "error": "forbidden",
-                "status": 403,
-                "message": "You can only view your own friends list!",
-                "field": "UserID",
-                "statusCode": 403,
-            }
+            error_response(
+                "forbidden",
+                "You can only view your own friends list!",
+                403,
+                "UserID",
+            )
         )
     return api_response(friendship_service.get_friends(friend_id))
 

@@ -2,7 +2,10 @@ from database import db
 from sqlalchemy import text
 from models.game_model import Game
 
-
+def create_game(game: Game) -> Game:
+    db.session.add(game)
+    db.session.commit()
+    return game
 
 def get_games() -> list[Game]:
     statement = text("SELECT * FROM games")

@@ -110,6 +110,37 @@ def accept_request(user_id: int, other_userid: int):
     return {"status": True, "data": updated.get_data(), "statusCode": 200}
 
 
+def get_messages(user_id: int, other_userid: int):
+    # the other user must exist, otherwise 404 invalid_userid
+    if user_repo.get_user_by_id(other_userid) is None:
+        return {
+            "error": "invalid_userid",
+            "status": 404,
+            "message": "No user exists with that ID",
+            "field": "UserID",
+            "statusCode": 404,
+        }
+
+    # only accepted friends can read a conversation, otherwise 403 not_friends
+    row = friendship_repo.get_friendship_between(user_id, other_userid)
+    if row is None or row.status != "accepted":
+        return {
+            "error": "not_friends",
+            "status": 403,
+            "message": "You can only view messages with users who are your friends",
+            "field": "UserID",
+            "statusCode": 403,
+        }
+
+    # both directions, oldest first (the repo orders by message_id)
+    messages = message_repo.get_messages_between(user_id, other_userid)
+    return {
+        "status": True,
+        "data": [m.get_data() for m in messages],
+        "statusCode": 200,
+    }
+
+
 def send_message(user_id: int, other_userid: int, content: str):
     # no empty message
     if not content or not content.strip():

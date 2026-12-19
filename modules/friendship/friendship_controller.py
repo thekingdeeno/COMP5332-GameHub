@@ -2,6 +2,8 @@ from flask import g, request
 from helpers.utils import api_response
 from modules.friendship import friendship_service
 
+# g is a temp storage object thats used for 1 request, for authentication
+
 
 def get_friends(friend_id: int):
     # users can only view their own friends list
@@ -24,6 +26,10 @@ def send_request(other_userid: int):
 
 def accept_request(other_userid: int):
     return api_response(friendship_service.accept_request(g.user_id, other_userid))
+
+
+def get_messages(other_userid: int):
+    return api_response(friendship_service.get_messages(g.user_id, other_userid))
 
 
 def send_message(other_userid: int):

@@ -21,3 +21,10 @@ instance/
 .DS_Store
 
 bruno/
+
+
+venv/
+venv311/
+__pycache__/
+*.py[cod]
+.env

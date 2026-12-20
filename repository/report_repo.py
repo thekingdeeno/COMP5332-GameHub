@@ -1,5 +1,6 @@
 from database import db
-from modules.report_model import Report
+from models.report_model import Report
+from sqlalchemy import select
 
 
 def create_report(
@@ -21,4 +22,21 @@ def create_report(
     db.session.commit()
     db.session.refresh(report)
 
+    return report
+
+def get_pending_reports():
+    reports = db.session.execute(
+        select(Report).where(Report.status == "Pending")
+    ).scalars().all()
+
+    return reports
+
+def get_report_by_id(report_id: int):
+    return db.session.execute(
+        select(Report).where(Report.report_id == report_id)
+    ).scalar_one_or_none()
+
+
+def update_report_status(report: Report, status: str):
+    report.status = status
     return report

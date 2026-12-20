@@ -22,6 +22,13 @@ def login(payload):
 
         if not check:
             return error_response("invalid_credentials", "Incorrect Password", 401)
+        
+        if user.account_status.lower() == "banned":
+            return error_response(
+                "account_banned",
+                "Your account has been banned.",
+                403
+        )
 
         jwtToken = jwt.create_access_token(user.user_id, user.username)
 

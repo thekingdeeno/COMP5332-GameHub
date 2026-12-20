@@ -136,8 +136,8 @@ CREATE TABLE game_request (
 CREATE TABLE moderation_action (
     action_id      INTEGER PRIMARY KEY,
     moderator_id   INTEGER REFERENCES user(user_id),
-    report_id      TEXT REFERENCES report(report_id),
-    target_user_id TEXT REFERENCES user(user_id),
+    report_id      INTEGER REFERENCES reports(report_id),
+    target_user_id INTEGER REFERENCES user(user_id),
     action_type    TEXT,
     reason         TEXT,
     action_at      TEXT

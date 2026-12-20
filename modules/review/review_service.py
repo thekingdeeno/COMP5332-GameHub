@@ -50,37 +50,66 @@ def post_review(user_id: int, game_id: int, rating: int, review_text: str):
         return error_response("internal_error", "Failed to create review", 500)
 
 
-def edit_review(review_id: int, rating: int, review_text: str):
+def edit_review(user_id: int, review_id: int, rating: int, review_text: str):
     try:
+        review = review_repo.get_by_review_id(review_id)
+
+        if review is None:
+            return error_response(
+                "invalid_reviewid", "Review not found", 404, "review_id"
+            )
+
+        if review.user_id != user_id:
+            return error_response(
+                "forbidden", "You can only edit your own reviews.", 403
+            )
+
         cleaned_text = review_text.strip()
+
         if not cleaned_text:
             return error_response(
                 "invalid_review_text", "Review text cannot be empty", 400, "review_text"
             )
+
         if rating < 1 or rating > 5:
             return error_response(
                 "invalid_rating", "Rating must be between 1 and 5", 400, "rating"
             )
 
-        review = review_repo.edit_review(review_id, rating, cleaned_text)
-        if review is None:
-            return error_response(
-                "invalid_reviewid", "Review not found", 404, "review_id"
-            )
-        return success_response(review.get_data(), "Review updated")
+        updated_review = review_repo.edit_review(
+            review_id, rating, cleaned_text
+        )
+
+        return success_response(updated_review.get_data(), "Review updated")
+
     except Exception as e:
         print(f"{LOG_PREFIX} edit_review: {e}")
         return error_response("internal_error", "Failed to update review", 500)
 
 
-def delete_review(review_id: int):
+def delete_review(user_id: int, review_id: int):
     try:
+        review = review_repo.get_by_review_id(review_id)
+
+        if review is None:
+            return error_response(
+                "invalid_reviewid", "Review not found", 404, "review_id"
+            )
+
+        if review.user_id != user_id:
+            return error_response(
+                "forbidden", "You can only delete your own reviews.", 403
+            )
+
         deleted = review_repo.delete_review(review_id)
+
         if not deleted:
             return error_response(
                 "invalid_reviewid", "Review not found", 404, "review_id"
             )
+
         return success_response(None, "Review deleted")
+
     except Exception as e:
         print(f"{LOG_PREFIX} delete_review: {e}")
         return error_response("internal_error", "Failed to delete review", 500)

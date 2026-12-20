@@ -13,17 +13,20 @@ def get_friends(friend_id):
 
 @friendship_routes.post("/<int:other_userid>")
 @auth_middleware.auth
+@auth_middleware.active_user_required
 def send_request(other_userid):
     return friendship_controller.send_request(other_userid)
 
 
 @friendship_routes.put("/<int:other_userid>")
 @auth_middleware.auth
+@auth_middleware.active_user_required
 def accept_request(other_userid):
     return friendship_controller.accept_request(other_userid)
 
 
 @friendship_routes.post("/<int:other_userid>/messages")
 @auth_middleware.auth
+@auth_middleware.active_user_required
 def send_message(other_userid):
     return friendship_controller.send_message(other_userid)

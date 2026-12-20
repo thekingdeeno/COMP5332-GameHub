@@ -10,6 +10,7 @@ from modules.forum.forum_route import forum_routes
 from modules.friendship.friendship_route import friendship_routes
 from modules.ranking.ranking_route import ranking_routes
 from modules.review.review_route import review_routes
+from modules.moderation.moderation_route import moderation_routes
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "gamehub.db"
@@ -18,6 +19,7 @@ app = Flask(__name__)
 app.register_blueprint(user_routes)
 app.register_blueprint(auth_routes)
 app.register_blueprint(report_routes)
+app.register_blueprint(moderation_routes)
 
 app.register_blueprint(friendship_routes)
 app.register_blueprint(ranking_routes)

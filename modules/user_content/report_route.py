@@ -11,5 +11,6 @@ report_routes = Blueprint(
 
 @report_routes.post("")
 @auth_middleware.auth
+@auth_middleware.active_user_required
 def create_report():
     return report_controller.create_report()

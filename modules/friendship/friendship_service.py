@@ -124,9 +124,18 @@ def send_message(user_id: int, other_userid: int, content: str):
 
         #  receiver must exist
         receiver = user_repo.get_user_by_id(other_userid)
+
         if receiver is None:
             return error_response(
                 "invalid_userid", "No user exists with that ID", 404, "UserID"
+            )
+
+        if receiver.account_status != "active":
+            return error_response(
+                "account_restricted",
+                "You cannot send messages to this user.",
+                403,
+                "AccountStatus",
             )
 
         # messages are only allowed between accepted friends

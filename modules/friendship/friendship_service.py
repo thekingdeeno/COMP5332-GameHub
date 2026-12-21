@@ -94,7 +94,10 @@ def accept_request(user_id: int, other_userid: int):
             )
         if row.status == "accepted":
             return error_response(
-                "already_friends", "You are already friends with this user", 409, "UserID"
+                "already_friends",
+                "You are already friends with this user",
+                409,
+                "UserID",
             )
 
         updated = friendship_repo.update_status(row, "accepted")
@@ -102,6 +105,34 @@ def accept_request(user_id: int, other_userid: int):
     except Exception as e:
         print(f"{LOG_PREFIX} accept_request: {e}")
         return error_response("internal_error", "Failed to accept friend request", 500)
+
+
+def get_messages(user_id: int, other_userid: int):
+    try:
+        # user must exist, otherwise 404 invalid_userid
+        if user_repo.get_user_by_id(other_userid) is None:
+            return error_response(
+                "invalid_userid", "No user exists with that ID", 404, "UserID"
+            )
+
+        # only accepted friends can converse, otherwise 403 not_friends
+        row = friendship_repo.get_friendship_between(user_id, other_userid)
+        if row is None or row.status != "accepted":
+            return error_response(
+                "not_friends",
+                "You can only view messages with users who are your friends",
+                403,
+                "UserID",
+            )
+
+        # both directions, oldest first
+        messages = message_repo.get_messages_between(user_id, other_userid)
+        return success_response(
+            [m.get_data() for m in messages], "Messages loaded", 200
+        )
+    except Exception as e:
+        print(f"{LOG_PREFIX} get_messages: {e}")
+        return error_response("internal_error", "Failed to get messages", 500)
 
 
 def send_message(user_id: int, other_userid: int, content: str):

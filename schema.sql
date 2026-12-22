@@ -1,7 +1,7 @@
 PRAGMA foreign_keys = OFF;
 
 DROP TABLE IF EXISTS moderation_action;
-DROP TABLE IF EXISTS report;
+DROP TABLE IF EXISTS reports;
 DROP TABLE IF EXISTS game_request;
 DROP TABLE IF EXISTS forum_posts;
 DROP TABLE IF EXISTS forums;
@@ -27,21 +27,33 @@ CREATE TABLE roles (
 );
 
 CREATE TABLE user (
-    user_id           INTEGER PRIMARY KEY,
-    username          TEXT UNIQUE,
-    email             TEXT UNIQUE,
-    password_hash     TEXT,
-    role              TEXT    NOT NULL DEFAULT 'user' REFERENCES roles(name),
-    account_status    TEXT,
-    reviewer_verified TEXT
+    user_id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    username          TEXT    NOT NULL UNIQUE,
+    email             TEXT    NOT NULL UNIQUE,
+    password_hash     TEXT    NOT NULL,
+    role              TEXT    NOT NULL DEFAULT 'user',
+    account_status    TEXT    NOT NULL DEFAULT 'active',
+    created_at        TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewer_verified INTEGER,
+    FOREIGN KEY (role) REFERENCES roles(name) ON UPDATE CASCADE
 );
 
 CREATE TABLE profile (
-    profile_id INTEGER PRIMARY KEY,
-    user_id    INTEGER UNIQUE REFERENCES user(user_id),
-    bio        TEXT,
-    avatar_url TEXT,
-    visibility TEXT
+    profile_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL UNIQUE REFERENCES user(user_id),
+    bio         TEXT,
+    avatar_url  TEXT,
+    visibility  TEXT    NOT NULL DEFAULT 'public'
+);
+
+CREATE TABLE reports (
+    report_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reporter_id INTEGER NOT NULL,
+    target_type VARCHAR(20) NOT NULL,
+    target_id INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    status VARCHAR(20) DEFAULT 'Pending',
+    FOREIGN KEY (reporter_id) REFERENCES user(user_id)
 );
 
 CREATE TABLE friendship (
@@ -121,20 +133,11 @@ CREATE TABLE game_request (
     game_id         TEXT REFERENCES game(game_id)
 );
 
-CREATE TABLE report (
-    report_id   INTEGER PRIMARY KEY,
-    reporter_id INTEGER REFERENCES user(user_id),
-    target_type TEXT,
-    target_id   INTEGER,
-    reason      TEXT,
-    status      TEXT
-);
-
 CREATE TABLE moderation_action (
     action_id      INTEGER PRIMARY KEY,
     moderator_id   INTEGER REFERENCES user(user_id),
-    report_id      TEXT REFERENCES report(report_id),
-    target_user_id TEXT REFERENCES user(user_id),
+    report_id      INTEGER REFERENCES reports(report_id),
+    target_user_id INTEGER REFERENCES user(user_id),
     action_type    TEXT,
     reason         TEXT,
     action_at      TEXT

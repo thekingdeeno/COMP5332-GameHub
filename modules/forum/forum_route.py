@@ -17,18 +17,18 @@ def get_forum(forum_id):
 
 
 @forum_routes.post("")
-@auth_middleware.auth
+@auth_middleware.auth()
 def create_forum():
     return forum_controller.create_forum()
 
 
 @forum_routes.post("/<int:forum_id>/posts")
-@auth_middleware.auth
+@auth_middleware.auth()
 def create_post(forum_id):
     return forum_controller.create_post(forum_id)
 
 
 @forum_routes.delete("/posts/<int:post_id>")
-@auth_middleware.auth
+@auth_middleware.auth()
 def delete_post(post_id):
     return forum_controller.delete_post(post_id)

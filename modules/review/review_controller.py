@@ -16,11 +16,13 @@ def post_review(user_id: int, game_id: int, rating: int, review_text: str):
     )
 
 
-def edit_review(review_id: int, rating: int, review_text: str):
+def edit_review(user_id: int, review_id: int, rating: int, review_text: str):
     return api_response(
-        review_service.edit_review(review_id, rating, review_text)
+        review_service.edit_review(user_id, review_id, rating, review_text)
     )
 
 
-def delete_review(review_id: int):
-    return api_response(review_service.delete_review(review_id))
+def delete_review(user_id: int, review_id: int):
+    return api_response(
+        review_service.delete_review(user_id, review_id)
+    )

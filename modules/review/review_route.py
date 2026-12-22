@@ -1,6 +1,7 @@
-from flask import Blueprint, request
+from flask import Blueprint, request, g 
 from helpers.utils import api_response, error_response
 from modules.review import review_controller
+from middlewares import auth_middleware
 
 review_routes = Blueprint("review", __name__, url_prefix="/review")
 
@@ -16,24 +17,24 @@ def get_review_by_id(review_id: int):
 
 
 @review_routes.post("/")
+@auth_middleware.auth()
 def create_review():
     data = request.get_json(silent=True) or {}
-    user_id = data.get("user_id")
     game_id = data.get("game_id")
     rating = data.get("rating")
     review_text = data.get("review_text")
 
-    if None in (user_id, game_id, rating, review_text):
+    if None in (game_id, rating, review_text):
         return api_response(
             error_response(
                 "missing_fields",
-                "Missing required fields: user_id, game_id, rating, review_text",
+                "Missing required fields: game_id, rating, review_text",
                 400,
             )
         )
 
     return review_controller.post_review(
-        int(user_id),
+        int(g.user_id),
         int(game_id),
         int(rating),
         str(review_text),
@@ -42,6 +43,7 @@ def create_review():
 
 @review_routes.put("/<int:review_id>")
 @review_routes.patch("/<int:review_id>")
+@auth_middleware.auth()
 def update_review(review_id: int):
     data = request.get_json(silent=True) or {}
     rating = data.get("rating")
@@ -57,6 +59,7 @@ def update_review(review_id: int):
         )
 
     return review_controller.edit_review(
+        g.user_id,
         review_id,
         int(rating),
         str(review_text),
@@ -64,5 +67,9 @@ def update_review(review_id: int):
 
 
 @review_routes.delete("/<int:review_id>")
+@auth_middleware.auth()
 def remove_review(review_id: int):
-    return review_controller.delete_review(review_id)
+    return review_controller.delete_review(
+        g.user_id,
+        review_id
+        )

@@ -45,8 +45,7 @@ def create_user(user):
 
 
 
-def get_my_profile(user_id):
-    """Return the authenticated user's own account and profile details."""
+def get_user(user_id):
     try:
         user = user_repo.get_user_by_id(user_id)
 

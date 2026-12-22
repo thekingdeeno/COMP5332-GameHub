@@ -117,7 +117,7 @@ def create_moderation_action(
                     "statusCode": 404
                 }
 
-            if user.role.lower() in ("moderator", "admin"):
+            if (user.role or "").lower() in ("moderator", "admin"):
                 return {
                     "status": False,
                     "message": "You cannot suspend or ban a moderator or admin."

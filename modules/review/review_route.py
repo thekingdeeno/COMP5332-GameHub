@@ -17,8 +17,7 @@ def get_review_by_id(review_id: int):
 
 
 @review_routes.post("/")
-@auth_middleware.auth
-@auth_middleware.active_user_required
+@auth_middleware.auth()
 def create_review():
     data = request.get_json(silent=True) or {}
     game_id = data.get("game_id")
@@ -44,8 +43,7 @@ def create_review():
 
 @review_routes.put("/<int:review_id>")
 @review_routes.patch("/<int:review_id>")
-@auth_middleware.auth
-@auth_middleware.active_user_required
+@auth_middleware.auth()
 def update_review(review_id: int):
     data = request.get_json(silent=True) or {}
     rating = data.get("rating")
@@ -69,8 +67,7 @@ def update_review(review_id: int):
 
 
 @review_routes.delete("/<int:review_id>")
-@auth_middleware.auth
-@auth_middleware.active_user_required
+@auth_middleware.auth()
 def remove_review(review_id: int):
     return review_controller.delete_review(
         g.user_id,

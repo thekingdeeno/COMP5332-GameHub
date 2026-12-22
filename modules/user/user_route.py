@@ -19,9 +19,9 @@ def create_user():
 
 # U8: Get your own profile (authentication required)
 @user_routes.get("/me/profile")
-@auth_middleware.auth
+@auth_middleware.auth(allow_suspended=True)
 def get_profile():
-    return user_controller.get_my_profile()
+    return user_controller.get_user()
 
 
 # U3: Get another user's public profile

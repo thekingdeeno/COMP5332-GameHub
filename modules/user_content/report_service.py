@@ -53,7 +53,7 @@ def create_report(reporter_id, target_type, target_id, reason):
                     "statusCode": 404
                 }
 
-            if target_user.role.lower() == "moderator":
+            if (target_user.role or "").lower() == "moderator":
                 return {
                     "status": False,
                     "message": "You cannot report a moderator."

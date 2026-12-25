@@ -12,6 +12,7 @@ from modules.ranking.ranking_route import ranking_routes
 from modules.review.review_route import review_routes
 from modules.game.game_route import game_routes
 from modules.moderation.moderation_route import moderation_routes
+from modules.upload.upload_route import upload_routes
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "gamehub.db"
@@ -27,6 +28,7 @@ app.register_blueprint(ranking_routes)
 app.register_blueprint(forum_routes)
 app.register_blueprint(review_routes)
 app.register_blueprint(game_routes)
+app.register_blueprint(upload_routes)
 
 
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DATABASE_PATH.as_posix()}"

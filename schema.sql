@@ -1,5 +1,6 @@
 PRAGMA foreign_keys = OFF;
 
+DROP TABLE IF EXISTS uploads;
 DROP TABLE IF EXISTS moderation_action;
 DROP TABLE IF EXISTS reports;
 DROP TABLE IF EXISTS game_request;
@@ -37,6 +38,21 @@ CREATE TABLE user (
     reviewer_verified INTEGER,
     FOREIGN KEY (role) REFERENCES roles(name) ON UPDATE CASCADE
 );
+
+CREATE TABLE uploads (
+    upload_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    uploader_id INTEGER NOT NULL REFERENCES user(user_id),
+    category    TEXT    NOT NULL,
+    url         TEXT    NOT NULL,
+    path        TEXT    NOT NULL,
+    file_type   TEXT,
+    file_format TEXT,
+    file_name   TEXT,
+    created_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_uploads_uploader_category ON uploads(uploader_id, category);
 
 CREATE TABLE profile (
     profile_id  INTEGER PRIMARY KEY AUTOINCREMENT,

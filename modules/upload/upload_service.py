@@ -5,7 +5,7 @@ import cloudinary.utils
 
 from helpers.config import cloudinary_config
 from helpers.utils import success_response, error_response
-from repository import upload_repo
+from repository import profile_repo, upload_repo
 
 LOG_PREFIX = "[UPLOAD_SERVICE]"
 ROOT_FOLDER = "game-hub"
@@ -20,6 +20,10 @@ RECORD_FIELDS = (
     "file_format",
     "file_name",
 )
+
+
+def _cloudinary_url_prefix() -> str:
+    return f"https://res.cloudinary.com/{cloudinary_config.get('cloud_name')}/"
 
 
 def _build_upload_token(params: dict, user_id: int | None = None) -> dict:
@@ -92,6 +96,16 @@ def confirm_upload(uploads: list[dict], user_id: int):
                     missing[0],
                 )
 
+            # The URL is rendered in <img> tags, so it must be one of our own
+            # Cloudinary assets and not an arbitrary address
+            if not str(upload["url"]).startswith(_cloudinary_url_prefix()):
+                return error_response(
+                    "invalid_url",
+                    "Upload url must be a Cloudinary asset url",
+                    400,
+                    "url",
+                )
+
             # Fixed-ID uploads must be the asset the token issued for this user
             category = upload["category"]
             if category in PROFILE_FOLDERS:
@@ -121,6 +135,10 @@ def confirm_upload(uploads: list[dict], user_id: int):
 
             if not updated:
                 upload_repo.record_upload({**record, "uploader_id": user_id})
+
+            # A confirmed avatar becomes the user's profile picture
+            if category == "avatar":
+                profile_repo.set_avatar_url(user_id, record["url"])
 
             results.append(
                 {

@@ -42,6 +42,27 @@ def get_friends(user_id: int):
         return error_response("internal_error", "Failed to get friends", 500)
 
 
+# pending friend requests sent to this user
+def get_incoming_requests(user_id: int):
+    try:
+        requests = []
+        for row in friendship_repo.get_incoming_requests(user_id):
+            sender = user_repo.get_user_by_id(row.user_id)
+            if sender is None:
+                continue
+            requests.append(
+                {
+                    "friendship_id": row.friendship_id,
+                    "user_id": sender.user_id,
+                    "username": sender.username,
+                }
+            )
+        return success_response(requests, "Friend requests loaded")
+    except Exception as e:
+        print(f"{LOG_PREFIX} get_incoming_requests: {e}")
+        return error_response("internal_error", "Failed to get friend requests", 500)
+
+
 def send_request(user_id: int, other_userid: int):
     try:
         # cant send friend req to thesmelves
@@ -105,6 +126,38 @@ def accept_request(user_id: int, other_userid: int):
     except Exception as e:
         print(f"{LOG_PREFIX} accept_request: {e}")
         return error_response("internal_error", "Failed to accept friend request", 500)
+
+
+# removes the relationship between two users: declines a request sent to you,
+# cancels one you sent, or unfriends an accepted friend
+def remove_friendship(user_id: int, other_userid: int):
+    try:
+        if user_id == other_userid:
+            return error_response(
+                "self_request", "You cannot remove yourself", 400, "UserID"
+            )
+
+        row = friendship_repo.get_friendship_between(user_id, other_userid)
+        if row is None:
+            return error_response(
+                "friendship_not_found",
+                "No friendship or friend request exists with this user",
+                404,
+                "UserID",
+            )
+
+        if row.status == "accepted":
+            message = "Friend removed"
+        elif row.friend_user_id == user_id:
+            message = "Friend request declined"
+        else:
+            message = "Friend request cancelled"
+
+        friendship_repo.delete_friendship(row)
+        return success_response(None, message)
+    except Exception as e:
+        print(f"{LOG_PREFIX} remove_friendship: {e}")
+        return error_response("internal_error", "Failed to remove friendship", 500)
 
 
 def get_messages(user_id: int, other_userid: int):

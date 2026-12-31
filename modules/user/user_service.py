@@ -31,9 +31,11 @@ def create_user(user):
             username=user["username"],
             email=user["email"],
             password_hash=utils.hash_password(user["password"]),
-            role=user.get("role", "user"),
-            account_status=user.get("account_status", "active"),
-            reviewer_verified=user.get("reviewer_verified"),
+            # Public signup never chooses privileges: ignore any role,
+            # account_status or reviewer_verified sent by the client
+            role="user",
+            account_status="active",
+            reviewer_verified=None,
         )
 
         profile_repo.create_profile(res.user_id, bio="", avatar_url="")
@@ -119,3 +121,40 @@ def get_public_profile(user_id):
             500
         )
 
+
+def get_user_by_username(username):
+    """Look a player up by exact username (used when searching for friends).
+
+    Returns only the id and username. The profile (bio, avatar) is included
+    when it is public, so a private user can still be found and befriended.
+    """
+    try:
+        username = str(username or "").strip()
+        user = user_repo.get_user_by_username(username) if username else None
+
+        if not user:
+            return error_response(
+                "user_not_found",
+                "No player found with that username",
+                404,
+                "username"
+            )
+
+        profile = profile_repo.get_profile_by_user_id(user.user_id)
+        is_public = bool(profile and (profile.visibility or "").lower() == "public")
+
+        data = {
+            "UserID": user.user_id,
+            "Username": user.username,
+            "profile": profile.get_data() if is_public else None,
+        }
+
+        return success_response(data, "User found")
+
+    except Exception as e:
+        print(f"{LOG_PREFIX} get_user_by_username: {e}")
+        return error_response(
+            "internal_error",
+            "Failed to look up user",
+            500
+        )

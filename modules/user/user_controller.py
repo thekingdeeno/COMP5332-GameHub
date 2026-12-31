@@ -24,3 +24,8 @@ def get_user():
 def get_user_profile(user_id):
     data = user_service.get_public_profile(user_id)
     return api_response(data)
+
+
+def get_user_by_username(username):
+    data = user_service.get_user_by_username(username)
+    return api_response(data)

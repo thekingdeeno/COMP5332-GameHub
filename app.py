@@ -1,4 +1,5 @@
 from flask import Flask
+from flask_cors import CORS
 from pathlib import Path
 from database import db
 from helpers.utils import api_response, success_response
@@ -13,10 +14,12 @@ from modules.review.review_route import review_routes
 from modules.game.game_route import game_routes
 from modules.moderation.moderation_route import moderation_routes
 from modules.upload.upload_route import upload_routes
+from modules.collection.collection_route import collection_routes
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "gamehub.db"
 app = Flask(__name__)
+CORS(app)
 
 app.register_blueprint(user_routes)
 app.register_blueprint(auth_routes)
@@ -29,6 +32,7 @@ app.register_blueprint(forum_routes)
 app.register_blueprint(review_routes)
 app.register_blueprint(game_routes)
 app.register_blueprint(upload_routes)
+app.register_blueprint(collection_routes)
 
 
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DATABASE_PATH.as_posix()}"

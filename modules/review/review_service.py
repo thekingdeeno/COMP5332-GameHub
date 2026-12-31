@@ -7,7 +7,9 @@ LOG_PREFIX = "[REVIEW_SERVICE]"
 def get_by_game_id(game_id: int):
     try:
         reviews = review_repo.get_by_game_id(game_id)
-        return success_response([r.get_data() for r in reviews], "Reviews loaded")
+        names = review_repo.get_usernames([r.user_id for r in reviews])
+        data = [{**r.get_data(), "Username": names.get(r.user_id)} for r in reviews]
+        return success_response(data, "Reviews loaded")
     except Exception as e:
         print(f"{LOG_PREFIX} get_by_game_id: {e}")
         return error_response("internal_error", "Failed to get reviews", 500)
@@ -36,6 +38,16 @@ def post_review(user_id: int, game_id: int, rating: int, review_text: str):
         if rating < 1 or rating > 5:
             return error_response(
                 "invalid_rating", "Rating must be between 1 and 5", 400, "rating"
+            )
+
+        if review_repo.get_game(game_id) is None:
+            return error_response("invalid_gameid", "Game not found", 404, "game_id")
+
+        if review_repo.get_by_user_and_game(user_id, game_id) is not None:
+            return error_response(
+                "already_reviewed",
+                "You have already reviewed this game. Edit your review instead.",
+                409,
             )
 
         review = review_repo.post_review(

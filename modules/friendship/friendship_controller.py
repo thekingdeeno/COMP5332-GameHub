@@ -19,12 +19,20 @@ def get_friends(friend_id: int):
     return api_response(friendship_service.get_friends(friend_id))
 
 
+def get_incoming_requests():
+    return api_response(friendship_service.get_incoming_requests(g.user_id))
+
+
 def send_request(other_userid: int):
     return api_response(friendship_service.send_request(g.user_id, other_userid))
 
 
 def accept_request(other_userid: int):
     return api_response(friendship_service.accept_request(g.user_id, other_userid))
+
+
+def remove_friendship(other_userid: int):
+    return api_response(friendship_service.remove_friendship(g.user_id, other_userid))
 
 
 def get_messages(other_userid: int):

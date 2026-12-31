@@ -115,7 +115,7 @@ def delete_post(user_id, post_id):
         if not post:
             return error("invalid_postid", 404, "Post not found", "post_id")
         user = user_repo.get_user_by_id(user_id)
-        if post.author_id != user_id and user.role not in (roles.MODERATOR, roles.ADMIN):
+        if post.author_id != user_id and user.role != roles.MODERATOR:
             return error("forbidden", 403, "You cannot delete this post")
         forum_repo.delete(post)
         return success(None, "Post deleted")

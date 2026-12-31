@@ -50,6 +50,11 @@ def create_user(
     return user
 
 
+def update_role(user: User, role: str):
+    user.role = role
+    return user
+
+
 def update_account_status(user: User, status: str):
     user.account_status = status
     return user

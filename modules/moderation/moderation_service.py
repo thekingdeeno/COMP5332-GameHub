@@ -117,10 +117,10 @@ def create_moderation_action(
                     "statusCode": 404
                 }
 
-            if (user.role or "").lower() in ("moderator", "admin"):
+            if (user.role or "").lower() == "moderator":
                 return {
                     "status": False,
-                    "message": "You cannot suspend or ban a moderator or admin."
+                    "message": "You cannot suspend or ban a moderator."
                 }
 
             new_status = (
@@ -161,3 +161,119 @@ def create_moderation_action(
             "message": "Unable to complete moderation action.",
             "statusCode": 500
         }
+
+
+# The only roles in the system. Everyone starts as "user"
+ROLE_USER = "user"
+ROLE_MODERATOR = "moderator"
+
+
+def update_user_role(moderator_id, username, new_role, reason=None):
+    try:
+        username = str(username or "").strip()
+        new_role = str(new_role or "").strip().lower()
+
+        if not username:
+            return {
+                "status": False,
+                "message": "Username is required.",
+                "error": "missing_username",
+                "field": "username",
+                "statusCode": 400
+            }
+
+        if new_role not in (ROLE_USER, ROLE_MODERATOR):
+            return {
+                "status": False,
+                "message": f"Role must be '{ROLE_USER}' or '{ROLE_MODERATOR}'.",
+                "error": "invalid_role",
+                "field": "role",
+                "statusCode": 400
+            }
+
+        user = user_repo.get_user_by_username(username)
+
+        if not user:
+            return {
+                "status": False,
+                "message": "No player found with that username.",
+                "error": "user_not_found",
+                "field": "username",
+                "statusCode": 404
+            }
+
+        if user.user_id == moderator_id:
+            return {
+                "status": False,
+                "message": "You cannot change your own role.",
+                "error": "self_role_change",
+                "field": "username",
+                "statusCode": 400
+            }
+
+        current_role = (user.role or ROLE_USER).lower()
+
+        if current_role == new_role:
+            return {
+                "status": False,
+                "message": f"{user.username} is already a {new_role}.",
+                "error": "role_unchanged",
+                "field": "username",
+                "statusCode": 409
+            }
+
+        # A suspended or banned account should not be given moderator powers
+        if new_role == ROLE_MODERATOR and (user.account_status or "").lower() != "active":
+            return {
+                "status": False,
+                "message": "Only active accounts can be made moderators.",
+                "error": "account_not_active",
+                "field": "username",
+                "statusCode": 403
+            }
+
+        user_repo.update_role(user, new_role)
+
+        action = moderation_repo.create_moderation_action(
+            moderator_id=moderator_id,
+            action_type="promote_user" if new_role == ROLE_MODERATOR else "demote_user",
+            reason=(reason or "").strip() or f"Role changed from {current_role} to {new_role}",
+            target_user_id=user.user_id
+        )
+
+        db.session.commit()
+
+        return {
+            "status": True,
+            "message": (
+                f"{user.username} is now a moderator."
+                if new_role == ROLE_MODERATOR
+                else f"{user.username} is no longer a moderator."
+            ),
+            "data": {
+                "user_id": user.user_id,
+                "username": user.username,
+                "role": new_role,
+                "action": action.get_data()
+            },
+            "statusCode": 200
+        }
+
+    except Exception as e:
+        db.session.rollback()
+        print(e)
+
+        return {
+            "status": False,
+            "message": "Unable to update the user's role.",
+            "statusCode": 500
+        }
+
+
+def make_moderator(moderator_id, username, reason=None):
+    return update_user_role(moderator_id, username, ROLE_MODERATOR, reason)
+
+
+def remove_moderator(moderator_id, username, reason=None):
+    return update_user_role(moderator_id, username, ROLE_USER, reason)
+

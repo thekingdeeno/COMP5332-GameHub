@@ -26,3 +26,24 @@ def create_moderation_action():
     )
 
     return api_response(data)
+
+
+def update_user_role(username):
+    body = request.get_json(silent=True)
+
+    if not body:
+        return api_response({
+            "status": False,
+            "message": "Request body is required.",
+            "error": "missing_body",
+            "statusCode": 400
+        })
+
+    data = moderation_service.update_user_role(
+        moderator_id=g.user_id,
+        username=username,
+        new_role=body.get("role"),
+        reason=body.get("reason")
+    )
+
+    return api_response(data)

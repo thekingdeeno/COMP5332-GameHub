@@ -70,6 +70,24 @@ def get_friendships_by_status(user_id: int, status: str) -> list[Friendship]:
     )
 
 
+# pending requests that other users have sent to this user
+def get_incoming_requests(user_id: int) -> list[Friendship]:
+    return list(
+        db.session.execute(
+            select(Friendship)
+            .where(
+                and_(
+                    Friendship.friend_user_id == user_id,
+                    Friendship.status == "pending",
+                )
+            )
+            .order_by(Friendship.friendship_id.desc())
+        )
+        .scalars()
+        .all()
+    )
+
+
 def update_status(friendship: Friendship, new_status: str) -> Friendship:
     friendship.status = new_status
     # sends update to db
@@ -77,3 +95,12 @@ def update_status(friendship: Friendship, new_status: str) -> Friendship:
     # reloads saved row
     db.session.refresh(friendship)
     return friendship
+
+
+def delete_friendship(friendship: Friendship) -> None:
+    try:
+        db.session.delete(friendship)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise

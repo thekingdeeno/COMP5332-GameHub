@@ -7,7 +7,7 @@ def verify(view):
     def wrapper(*args, **kwargs):
 
         role = (getattr(g, "role", "") or "").lower()
-        if role not in ("moderator", "admin"):
+        if role != "moderator":
             return api_response(
                 error_response(
                     "forbidden",
